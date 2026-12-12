@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151c">
+  <meta name="description" content="4WAW — браузер WAW Studios. Четыре принципа. Один браузер.">
+  <title>4WAW — браузер WAW Studios</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10151c;
+      --surface: #171e27;
+      --surface-2: #1d2631;
+      --surface-3: #26313e;
+      --text: #edf4f5;
+      --muted: #8d9ba8;
+      --line: rgba(209, 229, 233, .09);
+      --accent: #70e0c1;
+      --accent-rgb: 112, 224, 193;
+      --radius: 14px;
+      --wallpaper: radial-gradient(ellipse at 68% 30%, rgba(32, 113, 111, .14), transparent 40%), radial-gradient(ellipse at 22% 64%, rgba(40, 75, 120, .16), transparent 46%), #10151c;
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #edf1f1;
+      --surface: #f7f9f8;
+      --surface-2: #e8eeed;
+      --surface-3: #dce5e3;
+      --text: #182327;
+      --muted: #66777b;
+      --line: rgba(28, 54, 57, .1);
+      --wallpaper: radial-gradient(ellipse at 68% 30%, rgba(76, 195, 164, .13), transparent 40%), radial-gradient(ellipse at 22% 64%, rgba(85, 140, 191, .12), transparent 46%), #edf1f1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 360px; height: 100vh; overflow: hidden; background: var(--bg); color: var(--text); }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .browser { display: flex; flex-direction: column; height: 100%; background: var(--bg); }
+    .chrome { position: relative; z-index: 3; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .tabbar { display: flex; align-items: flex-end; gap: 5px; height: 48px; padding: 8px 12px 0; }
+    .brand { display: flex; align-items: center; gap: 8px; align-self: center; margin: 0 15px 3px 2px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .16em; white-space: nowrap; }
+    .brand-mark { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 8px; color: #0e2222; background: var(--accent); font-size: 11px; letter-spacing: -.08em; }
+    .tabs { display: flex; align-self: stretch; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { display: flex; align-items: center; gap: 8px; width: 195px; min-width: 112px; max-width: 220px; padding: 0 9px 0 12px; border: 0; border-radius: 10px 10px 0 0; background: transparent; color: var(--muted); cursor: pointer; transition: background .16s, color .16s; }
+    .tab:hover { background: var(--surface-2); color: var(--text); }
+    .tab.active { position: relative; background: var(--bg); color: var(--text); }
+    .tab.active::after { position: absolute; right: 12px; bottom: -1px; left: 12px; height: 2px; border-radius: 3px; background: var(--accent); content: ""; opacity: .8; }
+    .tab-favicon { display: grid; width: 17px; height: 17px; flex: 0 0 17px; place-items: center; border-radius: 5px; background: var(--surface-3); color: var(--accent); font-size: 10px; font-weight: 800; }
+    .tab-title { overflow: hidden; flex: 1; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    .tab-close { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; }
+    .tab-close:hover { background: var(--surface-3); color: var(--text); }
+    .new-tab, .icon-button { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; transition: background .16s, color .16s, transform .16s; }
+    .new-tab { align-self: center; margin: 0 3px 3px 1px; }
+    .new-tab:hover, .icon-button:hover { background: var(--surface-3); color: var(--text); }
+    .window-actions { display: flex; gap: 3px; margin: 0 0 4px auto; }
+    .toolbar { display: flex; align-items: center; gap: 7px; height: 53px; padding: 5px 13px 10px; }
+    .nav-actions { display: flex; align-items: center; gap: 2px; }
+    .address-wrap { display: flex; align-items: center; gap: 9px; height: 36px; flex: 1; min-width: 90px; padding: 0 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg); transition: border-color .2s, box-shadow .2s; }
+    .address-wrap:focus-within { border-color: rgba(var(--accent-rgb), .65); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .09); }
+    .security-icon { display: grid; width: 17px; height: 17px; flex: 0 0 17px; place-items: center; color: var(--accent); }
+    .address-input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 12px; }
+    .address-input::placeholder { color: var(--muted); }
+    .address-tools { display: flex; align-items: center; gap: 2px; }
+    .privacy-indicator { display: none; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 9px; background: rgba(153, 126, 234, .12); color: #c2adff; font-size: 11px; }
+    .privacy-indicator.visible { display: flex; }
+    .workarea { display: flex; flex: 1; min-height: 0; }
+    .rail { display: flex; width: 55px; flex: 0 0 55px; flex-direction: column; align-items: center; gap: 7px; padding: 15px 0; border-right: 1px solid var(--line); background: var(--surface); }
+    .rail .icon-button { width: 36px; height: 36px; }
+    .rail .icon-button.selected { background: rgba(var(--accent-rgb), .12); color: var(--accent); }
+    .rail-spacer { flex: 1; }
+    .divider { width: 25px; height: 1px; margin: 4px 0; background: var(--line); }
+    .main { position: relative; display: flex; flex: 1; min-width: 0; flex-direction: column; overflow: hidden; background: var(--wallpaper); }
+    .home { display: flex; flex: 1; flex-direction: column; align-items: center; overflow-y: auto; padding: clamp(32px, 7vh, 82px) 25px 36px; }
+    .hero { display: flex; flex-direction: column; align-items: center; width: min(100%, 700px); animation: rise .5s both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    .wordmark { display: flex; align-items: center; gap: 11px; margin-bottom: 7px; }
+    .wordmark-symbol { display: grid; width: 45px; height: 45px; place-items: center; border: 1px solid rgba(var(--accent-rgb), .28); border-radius: 15px; background: rgba(var(--accent-rgb), .09); color: var(--accent); font-size: 22px; font-weight: 800; letter-spacing: -.12em; }
+    .wordmark h1 { margin: 0; font-size: 29px; font-weight: 760; letter-spacing: -.045em; }
+    .wordmark h1 span { color: var(--accent); }
+    .tagline { margin: 0 0 34px; color: var(--muted); font-size: 12px; letter-spacing: .035em; }
+    .clock { margin: 0 0 19px; font-size: clamp(37px, 6vw, 56px); font-weight: 320; letter-spacing: -.055em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .date { margin: 0 0 25px; color: var(--muted); font-size: 13px; }
+    .search { display: flex; align-items: center; width: min(100%, 580px); height: 53px; gap: 12px; padding: 0 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 10px 30px rgba(0, 0, 0, .1); transition: border-color .18s, box-shadow .18s, transform .18s; }
+    .search:focus-within { border-color: rgba(var(--accent-rgb), .52); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .08), 0 12px 30px rgba(0, 0, 0, .12); transform: translateY(-1px); }
+    .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13px; }
+    .search input::placeholder { color: var(--muted); }
+    .search-hint { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    kbd { padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-2); font: inherit; }
+    .section { width: min(100%, 730px); margin-top: 37px; animation: rise .55s .06s both; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+    .section-heading h2 { margin: 0; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .text-button { padding: 4px 7px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; }
+    .text-button:hover { color: var(--accent); }
+    .shortcuts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 11px; }
+    .shortcut { display: flex; align-items: center; flex-direction: column; gap: 9px; min-width: 0; padding: 10px 4px 8px; border: 1px solid transparent; border-radius: 13px; background: transparent; color: var(--muted); cursor: pointer; transition: transform .16s, background .16s, border-color .16s; }
+    .shortcut:hover { transform: translateY(-3px); border-color: var(--line); background: rgba(255, 255, 255, .035); color: var(--text); }
+    .shortcut-icon { display: grid; width: 43px; height: 43px; place-items: center; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--accent); font-size: 16px; font-weight: 700; box-shadow: 0 5px 14px rgba(0, 0, 0, .09); }
+    .shortcut-label { max-width: 100%; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .recent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .recent-card { display: flex; align-items: center; min-width: 0; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(23, 30, 39, .56); cursor: pointer; text-align: left; transition: border-color .16s, background .16s; }
+    .recent-card:hover { border-color: rgba(var(--accent-rgb), .27); background: var(--surface); }
+    .recent-icon { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border-radius: 9px; background: var(--surface-3); color: var(--accent); font-size: 12px; font-weight: 700; }
+    .recent-copy { overflow: hidden; }
+    .recent-copy strong, .recent-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-copy strong { color: var(--text); font-size: 11px; font-weight: 550; }
+    .recent-copy small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .quote { margin-top: 40px; color: var(--muted); font-size: 11px; letter-spacing: .025em; }
+    .quote b { color: var(--accent); font-weight: 500; }
+    .webview { width: 100%; flex: 1; border: 0; background: #fff; }
+    .side-panel { display: none; width: 310px; flex: 0 0 310px; flex-direction: column; border-right: 1px solid var(--line); background: var(--surface); animation: slide .2s both; }
+    @keyframes slide { from { opacity: .7; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 19px 16px 14px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0; font-size: 14px; font-weight: 650; }
+    .panel-content { flex: 1; overflow: auto; padding: 13px; }
+    .panel-search { width: 100%; height: 34px; margin-bottom: 12px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; outline: 0; background: var(--bg); color: var(--text); font-size: 11px; }
+    .panel-row { display: flex; align-items: center; min-height: 42px; gap: 10px; padding: 7px 8px; border-radius: 9px; color: var(--text); cursor: pointer; }
+    .panel-row:hover { background: var(--surface-2); }
+    .panel-row-icon { display: grid; width: 24px; height: 24px; flex: 0 0 24px; place-items: center; border-radius: 7px; background: var(--surface-3); color: var(--accent); font-size: 10px; }
+    .panel-row-label { flex: 1; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .panel-row small { color: var(--muted); font-size: 10px; }
+    .empty { padding: 28px 8px; color: var(--muted); font-size: 12px; text-align: center; }
+    .settings-group { margin: 3px 0 20px; }
+    .settings-title { margin: 0 0 9px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+    .setting-row strong, .setting-row small { display: block; }
+    .setting-row strong { font-size: 11px; font-weight: 550; }
+    .setting-row small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .setting-row input[type="color"] { width: 30px; height: 27px; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-2); cursor: pointer; }
+    .setting-row input[type="url"], .setting-row input[type="text"], .setting-row input[type="password"] { width: 150px; min-width: 90px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 7px; outline: 0; background: var(--surface-2); color: var(--text); font-size: 10px; }
+    .setting-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 0; }
+    .vault-entry { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .vault-entry span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .setting-row select { max-width: 128px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; outline: 0; background: var(--surface-2); color: var(--text); font-size: 10px; }
+    .setting-row input[type="range"] { width: 85px; accent-color: var(--accent); }
+    .toggle { position: relative; width: 34px; height: 19px; flex: 0 0 34px; border: 0; border-radius: 20px; background: var(--surface-3); cursor: pointer; transition: background .18s; }
+    .toggle::after { position: absolute; top: 3px; left: 3px; width: 13px; height: 13px; border-radius: 50%; background: #fff; content: ""; transition: transform .18s; }
+    .toggle.on { background: var(--accent); }
+    .toggle.on::after { transform: translateX(15px); background: #10221e; }
+    .notice { margin: 5px 0 13px; padding: 10px; border: 1px solid rgba(var(--accent-rgb), .17); border-radius: 9px; background: rgba(var(--accent-rgb), .06); color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .statusbar { display: flex; align-items: center; justify-content: space-between; height: 25px; padding: 0 12px; border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 10px; }
+    .status-left, .status-right { display: flex; align-items: center; gap: 13px; }
+    .status-dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--accent); }
+    .zoom { display: flex; align-items: center; gap: 5px; }
+    .zoom button { width: 20px; height: 19px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; }
+    .zoom button:hover { background: var(--surface-3); color: var(--text); }
+    .progress { position: absolute; z-index: 4; top: 0; left: 0; width: 0; height: 2px; background: var(--accent); box-shadow: 0 0 7px rgba(var(--accent-rgb), .6); transition: width .3s ease; }
+    .context-menu { position: fixed; z-index: 20; display: none; min-width: 185px; padding: 5px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); box-shadow: 0 12px 32px rgba(0, 0, 0, .28); }
+    .context-menu.open { display: block; }
+    .context-menu button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text); cursor: pointer; text-align: left; font-size: 11px; }
+    .context-menu button:hover { background: var(--surface-2); }
+    .toast { position: fixed; z-index: 30; bottom: 43px; left: 50%; padding: 9px 14px; transform: translate(-50%, 10px); border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); box-shadow: 0 8px 25px rgba(0, 0, 0, .2); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; font-size: 11px; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .chrome, .rail, .statusbar, .side-panel { background: color-mix(in srgb, var(--surface) var(--surface-opacity, 100%), transparent); }
+    body.native-shell, body.native-shell .browser, body.native-shell .workarea { background: transparent; }
+    body.native-shell .main { background: transparent; }
+    body.native-shell .home { background: var(--wallpaper); }
+    body.vertical-tabs .chrome .tabbar { height: 145px; align-items: stretch; flex-direction: column; padding: 5px 12px 0; }
+    body.vertical-tabs .tabbar > .brand { align-self: flex-start; margin: 3px 4px 4px; }
+    body.vertical-tabs .tabbar > .tabs { height: 91px; align-self: stretch; flex-direction: column; overflow-x: hidden; overflow-y: auto; }
+    body.vertical-tabs .tabbar > .tabs .tab { width: 100%; max-width: none; height: 27px; min-height: 27px; flex: 0 0 27px; border-radius: 8px; }
+    body.vertical-tabs .tab.active::after { top: 5px; right: 0; bottom: 5px; left: auto; width: 2px; height: auto; }
+    body.vertical-tabs .tabbar > .new-tab { position: absolute; top: 5px; left: 145px; }
+    body.vertical-tabs .window-actions { display: none; }
+    @media (max-width: 760px) {
+      .brand { margin-right: 6px; }
+      .brand-label, .window-actions { display: none; }
+      .tab { width: 145px; }
+      .shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .recent { grid-template-columns: 1fr; }
+      .home { padding-top: 37px; }
+      .section { margin-top: 25px; }
+      .side-panel { position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: min(310px, calc(100vw - 55px)); box-shadow: 14px 0 32px rgba(0, 0, 0, .2); }
+      .search-hint { display: none; }
+      .status-right .zoom { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="browser">
+    <header class="chrome">
+      <div class="tabbar">
+        <div class="brand"><span class="brand-mark">4W</span><span class="brand-label">WAW STUDIOS</span></div>
+        <div class="tabs" id="tabs"></div>
+        <button class="new-tab" id="new-tab" title="Новая вкладка (Ctrl+T)" aria-label="Новая вкладка">+</button>
+        <div class="window-actions">
+          <button class="icon-button" id="minimize" title="Свернуть" aria-label="Свернуть">−</button>
+          <button class="icon-button" id="fullscreen" title="Полноэкранный режим" aria-label="Полноэкранный режим">□</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="nav-actions">
+          <button class="icon-button" id="back" title="Назад (Alt+←)" aria-label="Назад">←</button>
+          <button class="icon-button" id="forward" title="Вперёд (Alt+→)" aria-label="Вперёд">→</button>
+          <button class="icon-button" id="reload" title="Обновить (Ctrl+R)" aria-label="Обновить">↻</button>
+        </div>
+        <div class="address-wrap">
+          <span class="security-icon" id="security-icon" title="Для HTTPS-адресов TLS проверяет браузер устройства">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <input class="address-input" id="address" aria-label="Адресная строка" placeholder="Введите адрес или поисковый запрос" autocomplete="off" spellcheck="false">
+          <div class="address-tools">
+            <button class="icon-button" id="bookmark-current" title="Добавить в закладки" aria-label="Добавить в закладки">☆</button>
+          </div>
+        </div>
+        <div class="privacy-indicator" id="privacy-indicator"><span>◉</span> Приватная вкладка</div>
+        <button class="icon-button" id="menu-button" title="Настройки и действия" aria-label="Настройки и действия">⋯</button>
+      </div>
+    </header>
+    <div class="workarea">
+      <nav class="rail" aria-label="Панели браузера">
+        <button class="icon-button selected" data-panel="home" title="Домашняя страница" aria-label="Домашняя страница">⌂</button>
+        <div class="divider"></div>
+        <button class="icon-button" data-panel="bookmarks" title="Закладки" aria-label="Закладки">☆</button>
+        <button class="icon-button" data-panel="history" title="История" aria-label="История">◷</button>
+        <button class="icon-button" data-panel="downloads" title="Загрузки" aria-label="Загрузки">↓</button>
+        <button class="icon-button" data-panel="tabs" title="Поиск по вкладкам" aria-label="Поиск по вкладкам">▤</button>
+        <div class="rail-spacer"></div>
+        <button class="icon-button" id="privacy-toggle" title="Новая приватная вкладка" aria-label="Новая приватная вкладка">◉</button>
+        <button class="icon-button" data-panel="settings" title="Настройки" aria-label="Настройки">⚙</button>
+      </nav>
+      <aside class="side-panel" id="side-panel" aria-live="polite"></aside>
+      <main class="main" id="main">
+        <div class="progress" id="progress"></div>
+        <section class="home" id="home">
+          <div class="hero">
+            <div class="wordmark"><span class="wordmark-symbol">4W</span><h1>4<span>WAW</span></h1></div>
+            <p class="tagline">Four pillars. One browser.</p>
+            <time class="clock" id="clock">09:41</time>
+            <p class="date" id="date"></p>
+            <form class="search" id="search-form">
+              <span class="security-icon" aria-hidden="true">⌕</span>
+              <input id="home-search" aria-label="Поиск в интернете" placeholder="Искать в интернете или ввести адрес" autocomplete="off">
+              <span class="search-hint"><kbd>↵</kbd> для поиска</span>
+            </form>
+          </div>
+          <section class="section">
+            <div class="section-heading"><h2>Быстрый доступ</h2><button class="text-button" id="add-shortcut">+ Добавить</button></div>
+            <div class="shortcuts" id="shortcuts"></div>
+          </section>
+          <section class="section">
+            <div class="section-heading"><h2>Недавно посещённые</h2><button class="text-button" data-open-panel="history">Вся история →</button></div>
+            <div class="recent" id="recent"></div>
+          </section>
+          <p class="quote">Четыре принципа. <b>Один браузер.</b></p>
+        </section>
+        <iframe class="webview" id="webview" title="Содержимое страницы" hidden referrerpolicy="no-referrer"></iframe>
+      </main>
+    </div>
+    <footer class="statusbar">
+      <div class="status-left"><span><i class="status-dot"></i><span id="status-message">Готов к работе</span></span><span id="network-status">Данные сохраняются на устройстве</span></div>
+      <div class="status-right">
+        <button class="text-button" id="reader-button" title="Режим чтения">◫ Чтение</button>
+        <div class="zoom"><button id="zoom-out" aria-label="Уменьшить масштаб">−</button><span id="zoom-label">100%</span><button id="zoom-in" aria-label="Увеличить масштаб">+</button></div>
+        <span>4WAW · 0.1</span>
+      </div>
+    </footer>
+  </div>
+  <div class="context-menu" id="context-menu">
+    <button data-action="new">Новая вкладка</button>
+    <button data-action="bookmark">Добавить в закладки</button>
+    <button data-action="private">Новая приватная вкладка</button>
+    <button data-action="settings">Настройки</button>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    (() => {
+      "use strict";
+      const $ = (selector) => document.querySelector(selector);
+      const nativeHost = Boolean(window.ipc && typeof window.ipc.postMessage === "function");
+      const sendNative = (message) => {
+        if (nativeHost) window.ipc.postMessage(JSON.stringify(message));
+      };
+      if (nativeHost) document.body.classList.add("native-shell");
+      const STORE_KEY = "4waw.preferences.v1";
+      const SAFE_DEFAULTS = {
+        theme: "dark",
+        accent: "#70e0c1",
+        background: "aurora",
+        transparency: 100,
+        bookmarks: [],
+        shortcuts: [
+          { title: "YouTube", url: "https://www.youtube.com", icon: "▶" },
+          { title: "Wikipedia", url: "https://www.wikipedia.org", icon: "W" },
+          { title: "GitHub", url: "https://github.com", icon: "⌘" },
+          { title: "Reddit", url: "https://www.reddit.com", icon: "r" },
+          { title: "Переводчик", url: "https://translate.google.com", icon: "文" },
+          { title: "Почта", url: "https://mail.google.com", icon: "✉" }
+        ],
+        history: [],
+        downloads: [],
+        privacy: false,
+        verticalTabs: false
+      };
+      let preferences;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+        preferences = { ...SAFE_DEFAULTS, ...saved };
+        for (const key of ["bookmarks", "shortcuts", "history", "downloads"]) {
+          if (!Array.isArray(preferences[key])) preferences[key] = SAFE_DEFAULTS[key];
+        }
+      } catch {
+        preferences = { ...SAFE_DEFAULTS };
+      }
+
+      const state = {
+        tabs: [{ id: crypto.randomUUID(), title: "Новая вкладка", url: "", pendingUrl: "", trail: [], position: -1, loading: false }],
+        activeId: null,
+        panel: null,
+        zoom: 100,
+        toastTimer: null
+      };
+      state.activeId = state.tabs[0].id;
+      const activeTab = () => state.tabs.find((tab) => tab.id === state.activeId);
+      const persist = () => {
+        try {
+          const { theme, accent, background, transparency, bookmarks, shortcuts, history, downloads, verticalTabs } = preferences;
+          localStorage.setItem(STORE_KEY, JSON.stringify({ theme, accent, background, transparency, bookmarks, shortcuts, history, downloads, verticalTabs }));
+        } catch { showToast("Не удалось сохранить настройки"); }
+      };
+      const clearHistory = () => {
+        preferences.history = [];
+        persist();
+        renderRecent();
+        sendNative({ type: "clear-history" });
+      };
+      const titleForUrl = (url) => {
+        try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "Новая вкладка"; }
+      };
+      const iconForUrl = (url) => {
+        const title = titleForUrl(url);
+        return title === "Новая вкладка" ? "4" : title[0].toUpperCase();
+      };
+      const applyAppearance = () => {
+        const root = document.documentElement;
+        root.dataset.theme = preferences.theme;
+        root.style.setProperty("--accent", preferences.accent);
+        root.style.setProperty("--surface-opacity", `${preferences.transparency || 100}%`);
+        document.body.classList.toggle("vertical-tabs", Boolean(preferences.verticalTabs));
+        const match = preferences.accent.match(/^#([0-9a-f]{6})$/i);
+        if (match) {
+          const value = Number.parseInt(match[1], 16);
+          root.style.setProperty("--accent-rgb", `${value >> 16}, ${(value >> 8) & 255}, ${value & 255}`);
+        }
+        const wallpapers = {
+          aurora: "radial-gradient(ellipse at 68% 30%, rgba(32, 113, 111, .14), transparent 40%), radial-gradient(ellipse at 22% 64%, rgba(40, 75, 120, .16), transparent 46%), var(--bg)",
+          midnight: "radial-gradient(ellipse at 52% 0%, rgba(94, 88, 172, .18), transparent 45%), var(--bg)",
+          forest: "radial-gradient(ellipse at 68% 26%, rgba(63, 134, 97, .2), transparent 48%), var(--bg)",
+          plain: "var(--bg)"
+        };
+        root.style.setProperty("--wallpaper", wallpapers[preferences.background] || wallpapers.aurora);
+        root.style.setProperty("--surface-opacity", String((preferences.transparency || 100) / 100));
+      };
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+      }
+      const safeUrl = (value) => {
+        const input = value.trim();
+        if (!input) return "";
+        const candidate = /^[a-z][a-z\d+.-]*:/i.test(input) ? input : `https://${input}`;
+        try {
+          const parsed = new URL(candidate);
+          if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+          return parsed.href;
+        } catch { return ""; }
+      };
+      function navigate(value, { replace = false } = {}) {
+        const input = value.trim();
+        if (!input) return;
+        const direct = safeUrl(input);
+        const url = direct || `https://duckduckgo.com/?q=${encodeURIComponent(input)}`;
+        const tab = activeTab();
+        if (nativeHost) {
+          tab.pendingUrl = url;
+          tab.loading = true;
+          state.panel = null;
+          render();
+          $("#address").value = url;
+          $("#status-message").textContent = `Загрузка ${titleForUrl(url)}…`;
+          $("#security-icon").style.color = url.startsWith("https:") ? "var(--accent)" : "#f2ae73";
+          $("#progress").style.width = "15%";
+          sendNative({ type: "navigate", value: input });
+          return;
+        }
+        if (!replace && tab.url) tab.trail = tab.trail.slice(0, tab.position + 1);
+        tab.url = url;
+        if (!replace) {
+          tab.trail.push(url);
+          tab.position = tab.trail.length - 1;
+        }
+        tab.title = titleForUrl(url);
+        tab.loading = true;
+        state.panel = null;
+        render();
+        if (nativeHost) sendNative({ type: "navigate", value: input });
+        $("#address").value = url;
+        $("#status-message").textContent = `Загрузка ${titleForUrl(url)}…`;
+        $("#security-icon").style.color = url.startsWith("https:") ? "var(--accent)" : "#f2ae73";
+        const progress = $("#progress");
+        progress.style.width = "15%";
+        requestAnimationFrame(() => { progress.style.width = "72%"; });
+        if (!preferences.privacy) {
+          preferences.history.unshift({ title: tab.title, url, time: Date.now() });
+          preferences.history = preferences.history.slice(0, 100);
+          persist();
+        }
+        renderRecent();
+        renderTabs();
+      }
+      function recordNativeDownload(url, path, status) {
+        const existing = preferences.downloads.find((item) => item.path === path);
+        if (existing) existing.status = status;
+        else preferences.downloads.unshift({ url, path, name: path.split(/[\\/]/).pop() || "download", status });
+        preferences.downloads = preferences.downloads.slice(0, 50);
+        persist();
+        if (state.panel === "downloads") renderPanel("downloads");
+      }
+      function stopLoading() {
+        activeTab().loading = false;
+        $("#progress").style.width = "100%";
+        setTimeout(() => { $("#progress").style.width = "0"; }, 280);
+        $("#status-message").textContent = "Страница открыта";
+        renderTabs();
+      }
+      function showHome() {
+        const tab = activeTab();
+        tab.url = "";
+        tab.pendingUrl = "";
+        tab.loading = false;
+        tab.title = "Новая вкладка";
+        sendNative({ type: "home" });
+        state.panel = null;
+        $("#address").value = "";
+        render();
+        $("#home-search").focus();
+      }
+      function openNewTab({ privateMode = preferences.privacy, notifyNative = true } = {}) {
+        const tab = { id: crypto.randomUUID(), title: privateMode ? "Приватная вкладка" : "Новая вкладка", url: "", pendingUrl: "", trail: [], position: -1, loading: false, privateMode };
+        if (nativeHost && notifyNative) sendNative({ type: "new-tab", privateMode });
+        state.tabs.push(tab);
+        state.activeId = tab.id;
+        preferences.privacy = privateMode;
+        render();
+        $("#home-search").focus();
+      }
+      function closeTab(id) {
+        if (state.tabs.length === 1) {
+          showHome();
+          return;
+        }
+        const index = state.tabs.findIndex((tab) => tab.id === id);
+        if (nativeHost) sendNative({ type: "close-tab", index });
+        state.tabs = state.tabs.filter((tab) => tab.id !== id);
+        if (state.activeId === id) state.activeId = state.tabs[Math.max(0, index - 1)].id;
+        preferences.privacy = Boolean(activeTab().privateMode);
+        render();
+      }
+      function goBack() {
+        const tab = activeTab();
+        if (tab.position <= 0) return;
+        tab.position--;
+        tab.url = tab.trail[tab.position];
+        tab.title = titleForUrl(tab.url);
+        render();
+        $("#address").value = tab.url;
+        if (!nativeHost) $("#webview").src = tab.url;
+        else sendNative({ type: "back" });
+      }
+      function goForward() {
+        const tab = activeTab();
+        if (tab.position >= tab.trail.length - 1) return;
+        tab.position++;
+        tab.url = tab.trail[tab.position];
+        tab.title = titleForUrl(tab.url);
+        render();
+        $("#address").value = tab.url;
+        if (!nativeHost) $("#webview").src = tab.url;
+        else sendNative({ type: "forward" });
+      }
+      function renderTabs() {
+        $("#tabs").replaceChildren(...state.tabs.map((tab) => {
+          const button = document.createElement("button");
+          button.className = `tab${tab.id === state.activeId ? " active" : ""}`;
+          button.setAttribute("role", "tab");
+          button.setAttribute("aria-selected", String(tab.id === state.activeId));
+          button.title = tab.url || "Новая вкладка";
+          button.addEventListener("click", (event) => {
+            if (event.target.closest(".tab-close")) return;
+            state.activeId = tab.id;
+            preferences.privacy = Boolean(tab.privateMode);
+            if (nativeHost) sendNative({ type: "select-tab", index: state.tabs.indexOf(tab) });
+            render();
+          });
+          button.addEventListener("auxclick", (event) => { if (event.button === 1) closeTab(tab.id); });
+          button.addEventListener("contextmenu", (event) => {
+            event.preventDefault();
+            state.activeId = tab.id;
+            showContextMenu(event.clientX, event.clientY);
+          });
+          const favicon = document.createElement("span");
+          favicon.className = "tab-favicon";
+          favicon.textContent = tab.loading ? "◌" : iconForUrl(tab.url);
+          const title = document.createElement("span");
+          title.className = "tab-title";
+          title.textContent = tab.title;
+          const close = document.createElement("button");
+          close.className = "tab-close";
+          close.setAttribute("aria-label", "Закрыть вкладку");
+          close.textContent = "×";
+          close.addEventListener("click", (event) => { event.stopPropagation(); closeTab(tab.id); });
+          button.append(favicon, title, close);
+          return button;
+        }));
+      }
+      function renderRecent() {
+        const host = $("#recent");
+        const entries = preferences.history.slice(0, 3);
+        if (!entries.length) {
+          host.innerHTML = '<div class="empty" style="grid-column:1/-1;padding:15px">Ваши сайты будут появляться здесь</div>';
+          return;
+        }
+        host.replaceChildren(...entries.map((entry) => {
+          const card = document.createElement("button");
+          card.className = "recent-card";
+          const icon = document.createElement("span");
+          icon.className = "recent-icon";
+          icon.textContent = iconForUrl(entry.url);
+          const copy = document.createElement("span");
+          copy.className = "recent-copy";
+          const strong = document.createElement("strong");
+          strong.textContent = entry.title;
+          const small = document.createElement("small");
+          small.textContent = titleForUrl(entry.url);
+          copy.append(strong, small);
+          card.append(icon, copy);
+          card.addEventListener("click", () => navigate(entry.url));
+          return card;
+        }));
+      }
+      function renderShortcuts() {
+        const host = $("#shortcuts");
+        host.replaceChildren(...preferences.shortcuts.slice(0, 12).map((item) => {
+          const shortcut = document.createElement("button");
+          shortcut.className = "shortcut";
+          const icon = document.createElement("span");
+          icon.className = "shortcut-icon";
+          icon.textContent = item.icon || iconForUrl(item.url);
+          const label = document.createElement("span");
+          label.className = "shortcut-label";
+          label.textContent = item.title || titleForUrl(item.url);
+          shortcut.append(icon, label);
+          shortcut.title = item.url;
+          shortcut.addEventListener("click", () => navigate(item.url));
+          return shortcut;
+        }));
+      }
+      function render() {
+        renderTabs();
+        const tab = activeTab();
+        const home = !tab.url && !tab.pendingUrl;
+        $("#home").hidden = !home;
+        $("#webview").hidden = home || nativeHost;
+        $("#webview").style.display = home || nativeHost ? "none" : "block";
+        if (nativeHost) document.body.classList.toggle("native-page", !home);
+        $("#privacy-indicator").classList.toggle("visible", Boolean(tab.privateMode));
+        $("#address").value = tab.pendingUrl || tab.url || "";
+        $("#back").disabled = tab.position <= 0;
+        $("#forward").disabled = tab.position >= tab.trail.length - 1;
+        $("#back").style.opacity = $("#back").disabled ? ".4" : "1";
+        $("#forward").style.opacity = $("#forward").disabled ? ".4" : "1";
+        if (!nativeHost) {
+          $("#webview").onload = stopLoading;
+          if (tab.url && $("#webview").src !== tab.url) $("#webview").src = tab.url;
+        }
+        $("#side-panel").style.display = state.panel ? "flex" : "none";
+        if (state.panel) renderPanel(state.panel);
+        document.querySelectorAll(".rail [data-panel]").forEach((button) => {
+          button.classList.toggle("selected", button.dataset.panel === (state.panel || "home"));
+        });
+        renderRecent();
+        renderShortcuts();
+      }
+      const element = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+      function renderPanel(name, query = "") {
+        const panel = $("#side-panel");
+        const titles = { bookmarks: "Закладки", history: "История", downloads: "Загрузки", tabs: "Открытые вкладки", settings: "Настройки" };
+        panel.replaceChildren();
+        const head = element("div", "panel-head");
+        head.append(element("h2", "", titles[name] || "4WAW"));
+        const close = element("button", "icon-button", "×");
+        close.setAttribute("aria-label", "Закрыть панель");
+        close.addEventListener("click", () => { state.panel = null; render(); });
+        head.append(close);
+        const content = element("div", "panel-content");
+        panel.append(head, content);
+        if (name === "settings") { renderSettings(content); return; }
+        if (name === "downloads") {
+          content.append(element("div", "notice", "Файлы сохраняются в папку загрузок. Перед открытием проверяйте загруженные файлы защитным ПО."));
+          const link = element("button", "text-button", "Очистить список загрузок");
+          link.addEventListener("click", () => { preferences.downloads = []; persist(); renderPanel("downloads"); });
+          content.append(link);
+          if (!preferences.downloads.length) content.append(element("div", "empty", "Пока нет загрузок"));
+          for (const item of preferences.downloads) {
+            const row = element("div", "panel-row");
+            row.append(element("span", "panel-row-icon", item.status === "complete" ? "✓" : item.status === "failed" ? "!" : "↓"));
+            row.append(element("span", "panel-row-label", item.name));
+            row.append(element("small", "", item.status === "complete" ? "Готово" : item.status === "failed" ? "Ошибка" : "Загрузка"));
+            content.append(row);
+          }
+          return;
+        }
+        if (name === "history" || name === "tabs") {
+          const input = element("input", "panel-search");
+          input.placeholder = name === "tabs" ? "Найти открытую вкладку…" : "Поиск в истории…";
+          input.value = query;
+          input.addEventListener("input", () => {
+            const query = input.value.trim().toLowerCase();
+            const rows = [...content.querySelectorAll(".panel-row")];
+            let visible = 0;
+            rows.forEach((row) => {
+              const matches = row.textContent.toLowerCase().includes(query);
+              row.hidden = !matches;
+              if (matches) visible++;
+            });
+            let empty = content.querySelector("[data-filter-empty]");
+            if (!visible && !empty) {
+              empty = element("div", "empty", "Ничего не найдено");
+              empty.dataset.filterEmpty = "true";
+              content.append(empty);
+            } else if (empty) empty.hidden = visible > 0;
+          });
+          content.append(input);
+        }
+        if (name === "bookmarks") {
+          const add = element("button", "text-button", "+ Добавить текущую страницу");
+          add.style.marginBottom = "10px";
+          add.addEventListener("click", addBookmark);
+          content.append(add);
+        }
+        if (name === "history") {
+          const clear = element("button", "text-button", "Очистить историю");
+          clear.style.float = "right";
+          clear.addEventListener("click", () => { clearHistory(); renderPanel("history"); });
+          content.append(clear);
+        }
+        let rows = [];
+        if (name === "bookmarks") rows = preferences.bookmarks.map((item) => ({ ...item, when: "" }));
+        if (name === "history") rows = preferences.history.map((item) => ({ ...item, when: new Date(item.time).toLocaleDateString("ru-RU") }));
+        if (name === "tabs") rows = state.tabs.map((tab) => ({ title: tab.title, url: tab.url, tabId: tab.id, when: "" }));
+        const filtered = rows;
+        if (!filtered.length) content.append(element("div", "empty", name === "bookmarks" ? "Здесь будут ваши закладки" : "Ничего не найдено"));
+        for (const item of filtered) {
+          const row = element("div", "panel-row");
+          const icon = element("span", "panel-row-icon", iconForUrl(item.url));
+          const label = element("span", "panel-row-label", item.title || titleForUrl(item.url));
+          row.append(icon, label);
+          if (item.when) row.append(element("small", "", item.when));
+          row.addEventListener("click", () => {
+            if (item.tabId) {
+              const index = state.tabs.findIndex((tab) => tab.id === item.tabId);
+              state.activeId = item.tabId;
+              if (nativeHost) sendNative({ type: "select-tab", index });
+              state.panel = null;
+              render();
+            }
+            else navigate(item.url);
+          });
+          content.append(row);
+        }
+      }
+      function renderSettings(content) {
+        content.append(element("div", "notice", "Персональные настройки сохраняются только на этом устройстве. Синхронизация WAW Account будет подключена в следующих версиях."));
+        const group = (title) => {
+          const block = element("section", "settings-group");
+          block.append(element("h3", "settings-title", title));
+          content.append(block);
+          return block;
+        };
+        const setting = (parent, title, description, control) => {
+          const row = element("div", "setting-row");
+          const copy = element("div");
+          copy.append(element("strong", "", title));
+          if (description) copy.append(element("small", "", description));
+          row.append(copy, control);
+          parent.append(row);
+        };
+        const appearance = group("Внешний вид");
+        const theme = element("select");
+        [["dark", "Тёмная"], ["light", "Светлая"], ["system", "Как в системе"]].forEach(([value, label]) => {
+          const option = element("option", "", label); option.value = value; theme.append(option);
+        });
+        theme.value = preferences.theme;
+        theme.addEventListener("change", () => {
+          preferences.theme = theme.value === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : theme.value;
+          applyAppearance(); persist();
+        });
+        setting(appearance, "Тема", "Светлая или тёмная", theme);
+        const accent = element("input"); accent.type = "color"; accent.value = preferences.accent;
+        accent.addEventListener("input", () => { preferences.accent = accent.value; applyAppearance(); persist(); });
+        setting(appearance, "Акцентный цвет", "", accent);
+        const background = element("select");
+        [["aurora", "Северное сияние"], ["midnight", "Полночь"], ["forest", "Лес"], ["plain", "Без фона"]].forEach(([value, label]) => {
+          const option = element("option", "", label); option.value = value; background.append(option);
+        });
+        background.value = preferences.background;
+        background.addEventListener("change", () => { preferences.background = background.value; applyAppearance(); persist(); });
+        setting(appearance, "Фон страницы", "Цветовые темы", background);
+        const opacity = element("input"); opacity.type = "range"; opacity.min = "70"; opacity.max = "100"; opacity.value = preferences.transparency;
+        opacity.addEventListener("input", () => { preferences.transparency = Number(opacity.value); applyAppearance(); persist(); });
+        setting(appearance, "Прозрачность", "", opacity);
+        const browser = group("Браузер");
+        const vertical = element("button", `toggle${preferences.verticalTabs ? " on" : ""}`);
+        vertical.setAttribute("aria-label", "Переключить вертикальные вкладки");
+        vertical.addEventListener("click", () => {
+          preferences.verticalTabs = !preferences.verticalTabs;
+          vertical.classList.toggle("on", preferences.verticalTabs);
+          document.body.classList.toggle("vertical-tabs", preferences.verticalTabs);
+          showToast(preferences.verticalTabs ? "Вертикальные вкладки: включены" : "Горизонтальные вкладки: включены");
+          persist();
+        });
+        setting(browser, "Вертикальные вкладки", "Предпочтение сохранено", vertical);
+        const privateToggle = element("button", `toggle${preferences.privacy ? " on" : ""}`);
+        privateToggle.setAttribute("aria-label", "Переключить приватный режим");
+        privateToggle.addEventListener("click", () => { openNewTab({ privateMode: !preferences.privacy }); });
+        setting(browser, "Приватный режим", "Не сохранять историю новых страниц", privateToggle);
+        const actions = group("Данные");
+        const clear = element("button", "text-button", "Удалить историю посещений");
+        clear.addEventListener("click", () => { clearHistory(); showToast("История удалена"); renderPanel("settings"); });
+        setting(actions, "История", "Удалить сохранённую историю на этом устройстве", clear);
+        const privacyNotice = group("Приватность и защита");
+        privacyNotice.append(element("div", "notice", nativeHost
+          ? "Приватные вкладки используют временное хранилище; запросы камеры, микрофона и геолокации блокируются, а настройки разрешений для отдельных сайтов пока недоступны. Блокируются некоторые известные трекеры и подозрительные домены только при переходе на сайт; встроенные запросы не фильтруются. Список угроз требует регулярного обновления."
+          : "В веб-прототипе приватная вкладка не записывает историю, но не изолирует cookies. Защита от трекеров и фишинга не реализована."));
+        const passwordManager = group("Менеджер паролей");
+        passwordManager.append(element("div", "notice", nativeHost
+          ? "Локальное хранилище шифруется Argon2id и XChaCha20-Poly1305. Мастер-пароль не сохраняется; восстановить забытый пароль нельзя. Автозаполнение пока не реализовано."
+          : "Менеджер паролей доступен только в нативном приложении."));
+        if (nativeHost) {
+          const site = element("input");
+          site.type = "url";
+          site.autocomplete = "url";
+          site.maxLength = 2048;
+          site.placeholder = "https://example.com";
+          if (activeTab().url) site.value = new URL(activeTab().url).origin;
+          setting(passwordManager, "Сайт", "Сохраняется только источник", site);
+          const username = element("input");
+          username.autocomplete = "username";
+          username.maxLength = 256;
+          setting(passwordManager, "Имя пользователя", "", username);
+          const password = element("input");
+          password.type = "password";
+          password.autocomplete = "new-password";
+          password.maxLength = 4096;
+          setting(passwordManager, "Пароль", "", password);
+          const master = element("input");
+          master.type = "password";
+          master.autocomplete = "current-password";
+          master.maxLength = 1024;
+          master.placeholder = "Не менее 12 символов";
+          setting(passwordManager, "Мастер-пароль", "Не хранится в браузере", master);
+          const actions = element("div", "setting-actions");
+          const saveCredential = element("button", "text-button", "Сохранить");
+          saveCredential.addEventListener("click", () => {
+            let origin;
+            try {
+              const parsed = new URL(site.value);
+              if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("unsupported scheme");
+              origin = parsed.origin;
+            } catch {
+              showToast("Введите корректный HTTP(S)-адрес");
+              return;
+            }
+            if (!username.value || !password.value || master.value.length < 12) {
+              showToast("Заполните логин, пароль и мастер-пароль от 12 символов");
+              return;
+            }
+            sendNative({
+              type: "vault-save",
+              origin,
+              username: username.value,
+              password: password.value,
+              masterPassphrase: master.value
+            });
+            password.value = "";
+            master.value = "";
+          });
+          const listCredentials = element("button", "text-button", "Открыть хранилище");
+          listCredentials.addEventListener("click", () => {
+            if (master.value.length < 12) {
+              showToast("Введите мастер-пароль");
+              return;
+            }
+            sendNative({ type: "vault-list", masterPassphrase: master.value });
+            master.value = "";
+          });
+          actions.append(saveCredential, listCredentials);
+          passwordManager.append(actions, element("div", "vault-list"));
+        }
+      }
+      function addBookmark() {
+        const tab = activeTab();
+        if (!tab.url) { showToast("Сначала откройте страницу"); return; }
+        if (preferences.bookmarks.some((item) => item.url === tab.url)) { showToast("Страница уже в закладках"); return; }
+        sendNative({ type: "bookmark" });
+        preferences.bookmarks.unshift({ title: tab.title, url: tab.url });
+        persist();
+        showToast("Добавлено в закладки");
+        if (state.panel === "bookmarks") renderPanel("bookmarks");
+      }
+      function setPanel(name) {
+        if (name === "home") { state.panel = null; showHome(); return; }
+        state.panel = state.panel === name ? null : name;
+        render();
+      }
+      function showContextMenu(x, y) {
+        const menu = $("#context-menu");
+        menu.style.left = `${Math.min(x, innerWidth - 200)}px`;
+        menu.style.top = `${Math.min(y, innerHeight - 145)}px`;
+        menu.classList.add("open");
+      }
+      function updateClock() {
+        const now = new Date();
+        $("#clock").textContent = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        $("#date").textContent = new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long" }).format(now);
+      }
+      $("#search-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        navigate($("#home-search").value);
+      });
+      $("#address").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") { event.preventDefault(); navigate(event.currentTarget.value); event.currentTarget.blur(); }
+        if (event.key === "Escape") { event.currentTarget.value = activeTab().url; event.currentTarget.blur(); }
+      });
+      $("#address").addEventListener("focus", (event) => event.currentTarget.select());
+      $("#new-tab").addEventListener("click", () => openNewTab());
+      $("#back").addEventListener("click", goBack);
+      $("#forward").addEventListener("click", goForward);
+      $("#reload").addEventListener("click", () => {
+        if (activeTab().url) {
+          $("#status-message").textContent = "Обновление страницы…";
+          if (nativeHost) sendNative({ type: "reload" });
+          else $("#webview").contentWindow.location.reload();
+        }
+        else render();
+      });
+      $("#bookmark-current").addEventListener("click", addBookmark);
+      $("#privacy-toggle").addEventListener("click", () => {
+        openNewTab({ privateMode: true });
+        showToast("Приватная вкладка: история не записывается");
+      });
+      $("#fullscreen").addEventListener("click", async () => {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      });
+      $("#minimize").addEventListener("click", () => showToast("Сворачивание доступно в приложении 4WAW для компьютера"));
+      $("#menu-button").addEventListener("click", () => setPanel("settings"));
+      $("#reader-button").addEventListener("click", () => showToast("Режим чтения доступен в полной версии браузера"));
+      $("#zoom-in").addEventListener("click", () => {
+        state.zoom = Math.min(200, state.zoom + 10);
+        $("#zoom-label").textContent = `${state.zoom}%`;
+        if (nativeHost) sendNative({ type: "zoom", factor: state.zoom / 100 });
+        else $("#webview").style.zoom = `${state.zoom}%`;
+      });
+      $("#zoom-out").addEventListener("click", () => {
+        state.zoom = Math.max(50, state.zoom - 10);
+        $("#zoom-label").textContent = `${state.zoom}%`;
+        if (nativeHost) sendNative({ type: "zoom", factor: state.zoom / 100 });
+        else $("#webview").style.zoom = `${state.zoom}%`;
+      });
+      $("#add-shortcut").addEventListener("click", () => {
+        const url = prompt("Адрес сайта для быстрого доступа:");
+        if (!url) return;
+        const normalized = safeUrl(url);
+        if (!normalized) { showToast("Поддерживаются только адреса сайтов http и https"); return; }
+        preferences.shortcuts.push({ title: titleForUrl(normalized), url: normalized, icon: iconForUrl(normalized) });
+        persist();
+        renderShortcuts();
+      });
+      document.querySelectorAll("[data-panel]").forEach((button) => button.addEventListener("click", () => setPanel(button.dataset.panel)));
+      document.querySelectorAll("[data-open-panel]").forEach((button) => button.addEventListener("click", () => setPanel(button.dataset.openPanel)));
+      $("#context-menu").addEventListener("click", (event) => {
+        const action = event.target.closest("[data-action]")?.dataset.action;
+        if (!action) return;
+        $("#context-menu").classList.remove("open");
+        if (action === "new") openNewTab();
+        if (action === "bookmark") addBookmark();
+        if (action === "private") openNewTab({ privateMode: true });
+        if (action === "settings") setPanel("settings");
+      });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest("#context-menu")) $("#context-menu").classList.remove("open");
+      });
+      document.addEventListener("contextmenu", (event) => {
+        if (event.target.closest(".home") || event.target.closest(".chrome")) {
+          event.preventDefault();
+          showContextMenu(event.clientX, event.clientY);
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        const modifier = event.ctrlKey || event.metaKey;
+        if (modifier && event.key.toLowerCase() === "l") { event.preventDefault(); $("#address").focus(); }
+        if (modifier && event.key.toLowerCase() === "t") { event.preventDefault(); openNewTab(); }
+        if (modifier && event.key.toLowerCase() === "w") { event.preventDefault(); closeTab(state.activeId); }
+        if (modifier && event.key.toLowerCase() === "r") { event.preventDefault(); $("#reload").click(); }
+        if (modifier && event.key === "Tab") {
+          event.preventDefault();
+          const index = state.tabs.findIndex((tab) => tab.id === state.activeId);
+          const next = (index + (event.shiftKey ? -1 : 1) + state.tabs.length) % state.tabs.length;
+          state.activeId = state.tabs[next].id;
+          preferences.privacy = Boolean(activeTab().privateMode);
+          if (nativeHost) sendNative({ type: "select-tab", index: next });
+          render();
+        }
+        if (event.altKey && event.key === "ArrowLeft") goBack();
+        if (event.altKey && event.key === "ArrowRight") goForward();
+      });
+      window.addEventListener("message", (event) => {
+        if (event.data?.type === "4waw-title" && typeof event.data.title === "string") {
+          activeTab().title = event.data.title.slice(0, 120);
+          renderTabs();
+        }
+      });
+      window.__4wawExternalNavigation = (index, url) => {
+        const tab = state.tabs[index];
+        if (!tab || typeof url !== "string") return;
+        tab.trail = tab.trail.slice(0, tab.position + 1);
+        tab.trail.push(url);
+        tab.position = tab.trail.length - 1;
+        tab.url = url;
+        tab.title = titleForUrl(url);
+        tab.loading = false;
+        if (!tab.privateMode) {
+          preferences.history.unshift({ title: tab.title, url, time: Date.now() });
+          preferences.history = preferences.history.slice(0, 100);
+          persist();
+        }
+        if (tab.id === state.activeId) {
+          $("#address").value = url;
+          $("#status-message").textContent = "Страница открыта";
+          render();
+        } else renderTabs();
+      };
+      window.__4wawNativeSync = (index, url, title, privateMode) => {
+        const tab = state.tabs[index];
+        if (!tab) return;
+        const nextUrl = typeof url === "string" ? url : "";
+        const urlChanged = nextUrl !== tab.url;
+        if (nextUrl && urlChanged) {
+          tab.trail = tab.trail.slice(0, tab.position + 1);
+          tab.trail.push(nextUrl);
+          tab.position = tab.trail.length - 1;
+          if (!privateMode) {
+            const historyTitle = typeof title === "string" ? title : titleForUrl(nextUrl);
+            preferences.history.unshift({ title: historyTitle, url: nextUrl, time: Date.now() });
+            preferences.history = preferences.history.slice(0, 100);
+            persist();
+          }
+        }
+        tab.url = nextUrl;
+        tab.pendingUrl = "";
+        tab.title = typeof title === "string" ? title : titleForUrl(nextUrl);
+        tab.privateMode = Boolean(privateMode);
+        if (urlChanged) tab.loading = Boolean(nextUrl);
+        state.activeId = tab.id;
+        preferences.privacy = tab.privateMode;
+        render();
+      };
+      window.__4wawNativeTitle = (index, title) => {
+        const tab = state.tabs[index];
+        if (!tab || typeof title !== "string") return;
+        tab.title = title.slice(0, 160);
+        renderTabs();
+      };
+      window.__4wawNativeLoad = (index, loading, url) => {
+        const tab = state.tabs[index];
+        if (!tab) return;
+        tab.loading = Boolean(loading);
+        if (tab.id !== state.activeId) return;
+        if (loading) {
+          $("#progress").style.width = "55%";
+          $("#status-message").textContent = `Загрузка ${url}`;
+        } else {
+          stopLoading();
+        }
+        renderTabs();
+      };
+      window.__4wawNativeStatus = (message) => {
+        $("#status-message").textContent = String(message);
+      };
+      window.__4wawNativeBlocked = (index, url, reason) => {
+        const tab = state.tabs[index];
+        if (!tab) return;
+        tab.pendingUrl = "";
+        tab.loading = false;
+        if (tab.id === state.activeId) {
+          render();
+          $("#status-message").textContent = `Заблокировано: ${reason}`;
+          showToast(`Переход заблокирован: ${reason}`);
+        }
+      };
+      window.__4wawVaultSaved = (message) => showToast(String(message));
+      window.__4wawVaultCredentials = (credentials) => {
+        const list = $(".vault-list");
+        if (!list || !Array.isArray(credentials)) return;
+        if (!credentials.length) {
+          list.replaceChildren(element("small", "", "Сохранённых записей нет"));
+          return;
+        }
+        list.replaceChildren(...credentials.map((credential) => {
+          const row = element("div", "vault-entry");
+          row.append(element("span", "", `${credential.origin} · ${credential.username}`));
+          const remove = element("button", "text-button", "Удалить");
+          remove.addEventListener("click", () => {
+            const masterPassphrase = prompt("Введите мастер-пароль для удаления записи:");
+            if (!masterPassphrase) return;
+            sendNative({
+              type: "vault-remove",
+              origin: credential.origin,
+              username: credential.username,
+              masterPassphrase
+            });
+          });
+          row.append(remove);
+          return row;
+        }));
+      };
+      window.__4wawOpenExternal = (url) => {
+        openNewTab({ privateMode: false });
+        navigate(url);
+      };
+      window.__4wawNativeError = (message) => {
+        const tab = activeTab();
+        if (tab.pendingUrl) {
+          tab.pendingUrl = "";
+          tab.loading = false;
+          render();
+        }
+        showToast(String(message));
+      };
+      window.__4wawDownload = (url, path, success) => recordNativeDownload(url, path, success ? "complete" : "failed");
+      window.__4wawDownloadStarted = (url, path) => recordNativeDownload(url, path, "downloading");
+      updateClock();
+      setInterval(updateClock, 1000);
+      applyAppearance();
+      render();
+      if (nativeHost) sendNative({ type: "ready" });
+    })();
+  </script>
+</body>
+</html>

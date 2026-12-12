@@ -1,0 +1,30 @@
+[package]
+name = "fourwaw-browser"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Rust browser core and native webview desktop app for 4WAW"
+license = "MIT OR Apache-2.0"
+
+[features]
+default = []
+native = ["dep:gtk", "dep:tao", "dep:wry"]
+
+[dependencies]
+argon2 = "0.5"
+chacha20poly1305 = "0.10"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tao = { version = "0.37", optional = true }
+url = "2.5"
+wry = { version = "0.57.4", optional = true }
+zeroize = { version = "1", features = ["derive"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = { version = "0.18", optional = true }
+
+[[bin]]
+name = "4waw"
+path = "src/main.rs"
+required-features = ["native"]
